@@ -1,0 +1,56 @@
+-- 1. Patient Volume & Clinical Operations KPIs
+Total Patient Visits = DISTINCTCOUNT('hospital_healthcare_data'[Visit_ID])
+
+Unique Patients = DISTINCTCOUNT('hospital_healthcare_data'[Patient_ID])
+
+Inpatient Admissions = 
+CALCULATE(
+    DISTINCTCOUNT('hospital_healthcare_data'[Visit_ID]),
+    'hospital_healthcare_data'[Length_Of_Stay_Days] > 0
+)
+
+Emergency Cases = 
+CALCULATE(
+    DISTINCTCOUNT('hospital_healthcare_data'[Visit_ID]),
+    'hospital_healthcare_data'[Admission_Type] = "Emergency"
+)
+
+Avg Length of Stay (ALOS) = 
+CALCULATE(
+    AVERAGE('hospital_healthcare_data'[Length_Of_Stay_Days]),
+    'hospital_healthcare_data'[Length_Of_Stay_Days] > 0
+)
+
+Avg ER Wait Time (Mins) = 
+CALCULATE(
+    AVERAGE('hospital_healthcare_data'[Wait_Time_Mins]),
+    'hospital_healthcare_data'[Admission_Type] = "Emergency"
+)
+
+-- 2. Clinical Quality & Patient Experience
+Readmitted Patients = 
+CALCULATE(
+    DISTINCTCOUNT('hospital_healthcare_data'[Visit_ID]),
+    'hospital_healthcare_data'[Readmitted_30D] = "Yes"
+)
+
+30-Day Readmission Rate % = 
+DIVIDE([Readmitted Patients], [Inpatient Admissions], 0)
+
+Avg Patient Satisfaction = AVERAGE('hospital_healthcare_data'[Patient_Satisfaction])
+
+-- 3. Hospital Revenue & Insurance Billing KPIs
+Total Hospital Revenue = SUM('hospital_healthcare_data'[Total_Bill_INR])
+
+Total Treatment Cost = SUM('hospital_healthcare_data'[Treatment_Cost_INR])
+
+Net Operating Margin = SUM('hospital_healthcare_data'[Hospital_Margin_INR])
+
+Operating Margin % = 
+DIVIDE([Net Operating Margin], [Total Hospital Revenue], 0)
+
+Insurance Coverage Share % = 
+DIVIDE(SUM('hospital_healthcare_data'[Insurance_Covered_INR]), [Total Hospital Revenue], 0)
+
+Avg Revenue Per Patient = 
+DIVIDE([Total Hospital Revenue], [Total Patient Visits], 0)
